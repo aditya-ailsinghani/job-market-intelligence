@@ -1,0 +1,36 @@
+skill,job_count,median_salary
+Accounting/Auditing,2272,87500.0
+Administrative,1874,59280.0
+Advertising,231,95000.0
+Analyst,1242,94104.4
+Art/Creative,500,81000.0
+Business Development,3359,77000.0
+Consulting,784,115000.0
+Customer Service,1139,50190.4
+Design,755,92500.0
+Distribution,133,60320.0
+Education,564,65000.0
+Engineering,3727,120000.0
+Finance,2906,92500.0
+General Business,553,75000.0
+Health Care Provider,3713,86216.0
+Human Resources,934,86840.0
+Information Technology,7090,112500.0
+Legal,960,120000.0
+Management,5445,59500.0
+Manufacturing,4611,55120.0
+Marketing,1630,87308.0
+Other,3352,59433.0
+Product Management,471,142500.0
+Production,282,69840.0
+Project Management,1430,114400.0
+Public Relations,373,74500.0
+Purchasing,198,88750.0
+Quality Assurance,542,87430.0
+Research,921,93600.0
+Sales,5599,75000.0
+Science,363,93600.0
+Strategy/Planning,468,122000.0
+Supply Chain,386,90000.0
+Training,549,60500.0
+Writing/Editing,420,77500.0

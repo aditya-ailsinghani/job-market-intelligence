@@ -1,0 +1,10 @@
+data/processed/postings_enriched.csv
+data/processed/rag_sample.csv
+data/processed/tableau_ready.csv
+data/processed/postings_cleaned.csv
+data/processed/model_predictions.csv
+.env
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
