@@ -1,41 +1,115 @@
 # Job Market Intelligence Using NLP and Machine Learning
 
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![XGBoost](https://img.shields.io/badge/XGBoost-salary%20prediction-orange)
+![KMeans](https://img.shields.io/badge/K--Means-role%20clustering-purple)
+![Sentence Transformers](https://img.shields.io/badge/Sentence%20Transformers-RAG-green)
+![DeepSeek](https://img.shields.io/badge/DeepSeek-LLM-red)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-brightgreen)
+![Postings](https://img.shields.io/badge/Job%20Postings-123%2C000-lightgrey)
+
 The job market is noisy. Candidates do not know which skills actually move salary, how their background compares to market demand, or what separates one role from another. This project ingests 123,000 real LinkedIn job postings and builds a full intelligence pipeline on top: NLP extracts granular technical skills from raw job descriptions, machine learning predicts salaries and explains the key drivers using SHAP, unsupervised clustering segments the market into six meaningful role archetypes, and a RAG system lets you ask natural language career questions and get answers grounded in actual job data — not hallucinations.
 
-Built across seven notebooks, each stage produces artifacts consumed by the next — not a collection of scripts, but a connected pipeline from raw CSV to live interactive app.
+> "Built because I was applying to 50 jobs manually and realized I had no real signal on what skills actually matter. So I built a system to find out."
 
 ---
+
 ## Workflow
 
 ![Workflow](images/workflow.png)
 
 ---
 
+## Pipeline
+
+Every stage produces named artifacts consumed by the next. Nothing is recomputed downstream — each notebook is independently reproducible.
+
+```
+Raw LinkedIn CSV (Kaggle)
+        |
+01 — Clean, normalize, merge         → postings_cleaned.csv
+        |
+02 — EDA, aggregate                  → salary_by_*.csv, tableau_ready.csv
+        |
+03 — NLP skill extraction            → postings_enriched.csv, skill_demand.csv
+        |
+04 — XGBoost salary prediction       → xgb_model.pkl, shap_importance.csv
+        |
+05 — K-Means role clustering         → clustered_jobs.csv, cluster_profiles.csv
+        |
+06 — RAG query interface             → embeddings.npy, rag_sample.csv
+        |
+07 — Streamlit app                   → live demo
+```
+
+---
+
 ## Screenshots
 
-| Market Overview | Skill Intelligence |
-|---|---|
-| ![Market Overview](images/MarketOverview.png) | ![Skill Intelligence](images/Skill_Intelligence.png) |
+### Market Overview
+123,336 job postings across 53 states. Key metrics, experience level distribution, and salary progression from $48,000 at internship level to $191,000 at executive level.
 
-| Role Clusters | AI Query Interface |
-|---|---|
-| ![Role Clusters](images/RoleClusters.png) | ![AI Query](images/AIQuery2.png) |
+![Market Overview](images/MarketOverview.png)
+
+---
+
+### Skill Intelligence
+Top in-demand technical skills extracted from raw job descriptions using a custom 72-skill NLP taxonomy. Salary mapped per skill — RAG, PyTorch, and NLP commanding $175,000 to $180,000 median.
+
+![Skill Intelligence](images/Skill_Intelligence.png)
+
+---
+
+### Role Clusters
+Six job market archetypes identified via K-Means clustering on binary skill presence. ML/Data Engineer leads at $165,000 median salary, Cloud/DevOps follows at $147,000.
+
+![Role Clusters](images/RoleClusters.png)
+
+---
+
+### AI Query Interface
+Natural language questions answered using retrieval-augmented generation grounded in real job posting data. The system cites specific job titles, salaries, and skills — and says so clearly when the data is insufficient.
+
+![AI Query](images/AIQuery2.png)
 
 ---
 
 ## Technical Highlights
 
-**NLP Skill Extraction Without a Library**
+### NLP Skill Extraction Without a Library
 Rather than using a pre-trained NER model, a custom 72-skill taxonomy was built from scratch with regex pattern matching and word boundary enforcement. This caught three significant false positives during development — "Scala" matching inside "escalate", "C++" matching inside "success" and "process", and "ML" matching inside common English words — each requiring a targeted fix. The result is a precision-first extraction pipeline that trades some recall for accuracy, which matters when the output feeds downstream ML models.
 
-**SHAP for Salary Explainability**
+### SHAP for Salary Explainability
 XGBoost was chosen not just for performance but for interpretability. SHAP values reveal that experience level alone accounts for an average $17,000 impact on predicted salary, followed by state at $7,500 and Python skill presence at $2,400. The R² of 0.32 is honest — salary prediction on real-world data is inherently noisy without company name, exact role scope, and negotiation data. The SHAP analysis is more actionable than the metric.
 
-**RAG Without a Framework**
-The retrieval layer was built without LangChain or any RAG framework. Sentence Transformers generate 384-dimensional embeddings locally at zero API cost. Retrieval runs on pure NumPy cosine similarity. DeepSeek handles generation with a system prompt enforcing grounded answers only — if the retrieved context does not support the question, the system says so rather than hallucinating. This is the correct behavior for a data-grounded intelligence tool.
+### RAG Without a Framework
+The retrieval layer was built without LangChain or any RAG framework. Sentence Transformers generate 384-dimensional embeddings locally at zero API cost. Retrieval runs on pure NumPy cosine similarity — no vector database dependency in production. DeepSeek handles generation with a system prompt enforcing grounded answers only — if the retrieved context does not support the question, the system says so rather than hallucinating.
 
-**Pipeline Architecture**
+```python
+def retrieve_jobs(query, embedder, embeddings, rag_sample, n=5):
+    query_emb = embedder.encode([query])[0]
+    norms = np.linalg.norm(embeddings, axis=1)
+    query_norm = np.linalg.norm(query_emb)
+    similarities = np.dot(embeddings, query_emb) / (norms * query_norm + 1e-9)
+    top_indices = similarities.argsort()[::-1][:n]
+    return rag_sample.iloc[top_indices]
+```
+
+### Pipeline Architecture
 Every notebook produces named artifacts consumed by the next stage. Cleaned CSVs feed the NLP notebook. Enriched data feeds both ML notebooks. Saved models, encoders, embeddings, and clustered outputs all feed the Streamlit app. Nothing is recomputed downstream — each stage is independently reproducible.
+
+---
+
+## Key Findings
+
+| Finding | Detail |
+|---|---|
+| Remote premium | Remote jobs pay $35,000 more at the median — $113,000 vs $77,000 on-site |
+| Top salary predictor | Experience level — $17,000 average SHAP impact on predicted salary |
+| Highest-paying cluster | ML/Data Engineer at $165,000 median salary |
+| Highest-paying skills | RAG, PyTorch, NLP at $175,000 to $180,000 median |
+| Most in-demand skills | SQL, Python, AWS across all 123,000 postings |
+| Salary transparency | Only 29% of postings disclose salary — limiting but realistic |
 
 ---
 
@@ -50,18 +124,8 @@ Every notebook produces named artifacts consumed by the next stage. Cleaned CSVs
 | Embeddings | Sentence Transformers (all-MiniLM-L6-v2) |
 | RAG / AI | DeepSeek API |
 | Dashboard | Streamlit |
+| Environment | Google Colab, Google Drive |
 | Data Source | Kaggle — LinkedIn Job Postings 2024 |
-
----
-
-## Key Findings
-
-- Remote jobs pay $35,000 more at the median — $113,000 versus $77,000 for on-site roles
-- Experience level is the single strongest salary predictor with a $17,000 average SHAP impact
-- ML/Data Engineer is the highest-paying role cluster at $165,000 median salary
-- RAG, PyTorch, and NLP are the highest-paying individual skill signals at $175,000 to $180,000 median
-- SQL, Python, and AWS are the three most in-demand technical skills across all 123,000 postings
-- Only 29% of postings disclose salary — limiting but realistic for a real-world dataset
 
 ---
 
@@ -155,13 +219,15 @@ A DeepSeek API key is required for the AI Query Interface. Get one at https://pl
 
 ## License
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ---
 
-## Contact
+## Connect
 
-Aditya Ailsinghani
+**Aditya Ailsinghani**
 M.S. Data Science and Engineering — Arizona State University, May 2026
 
-[LinkedIn](https://www.linkedin.com/in/aditya-ailsinghani) | [Portfolio](https://app.notion.com/p/Aditya-Ailsinghani-2e314e3b3c938052b18cd37e56915cd2?source=copy_link&assetsVersion=23.13.20260608.1420) | [GitHub](https://github.com/aditya-ailsinghani)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?logo=linkedin)](https://www.linkedin.com/in/aditya-ailsinghani)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-lightgrey?logo=notion)](https://app.notion.com/p/Aditya-Ailsinghani-2e314e3b3c938052b18cd37e56915cd2?source=copy_link&assetsVersion=23.13.20260608.1420)
+[![GitHub](https://img.shields.io/badge/GitHub-Follow-black?logo=github)](https://github.com/aditya-ailsinghani)
