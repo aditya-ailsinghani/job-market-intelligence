@@ -126,7 +126,7 @@ pip install -r requirements.txt
 ### 3. Download the data
 
 Raw data is not included due to file size. Download from Kaggle:
-https://www.kaggle.com/datasets/arshkon/linkedin-job-postings
+[LinkedIn Job Postings 2024](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings)
 
 Place the extracted files in `data/raw/`.
 
@@ -146,7 +146,7 @@ A DeepSeek API key is required for the AI Query Interface. Get one at https://pl
 
 ## Data Notes
 
-- Raw dataset is not committed to this repo due to GitHub file size limits
+- Raw dataset is not committed to this repo due to GitHub file size limits — download from [Kaggle](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings)
 - `postings_enriched.csv` and `rag_sample.csv` are excluded from the repo for the same reason
 - All other processed files, saved models, and embeddings are included and ready to use
 - If you only want to run the Streamlit app, the files in `data/processed/` and `models/` are sufficient — no need to rerun the notebooks
